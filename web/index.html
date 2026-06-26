@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>srteD — Monochrome HUD</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script type="text/javascript" src="/eel.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .mono-font { font-family: 'JetBrains Mono', monospace; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="bg-[#000000] text-[#ffffff] h-screen overflow-hidden flex select-none">
+
+    <div class="w-[340px] h-full bg-[#09090b] border-r border-[#222222] flex flex-col p-5 z-10 justify-between shrink-0">
+        <div class="flex items-center justify-between border-b border-[#222222] pb-4 shrink-0 mb-4">
+            <div class="flex items-center space-x-2">
+                <span class="text-xl font-bold tracking-widest text-[#ffffff] mono-font">srteD</span>
+                <span class="text-[9px] font-bold px-1.5 py-0.5 bg-[#ffffff] text-[#000000] rounded">HUD</span>
+            </div>
+            <span class="text-[10px] mono-font text-[#444444]">SYS_MTRX_v2.5</span>
+        </div>
+
+        <div class="flex-1 flex flex-col space-y-5 overflow-y-auto no-scrollbar pr-1">
+            <div class="flex flex-col space-y-2">
+                <button id="btn-load" class="w-full bg-[#111111] hover:bg-[#1c1c1c] border border-[#333333] text-xs font-bold h-11 rounded transition duration-150 cursor-pointer text-[#ffffff] uppercase tracking-wider shrink-0">
+                    Mount Image Directory
+                </button>
+                <div class="bg-[#000000] border border-[#1c1c1c] rounded px-3 py-2">
+                    <p id="label-path" class="text-[11px] font-mono text-[#555555] truncate">UNMAPPED_NODE_PATH</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+                <span class="text-[10px] font-bold tracking-widest text-[#555555] uppercase mono-font">Pipeline Sorting Nodes</span>
+                <div class="bg-[#000000] border border-[#222222] rounded-lg p-2.5 flex flex-col space-y-1 font-mono text-xs text-[#a1a1aa]">
+                    <div id="node-lbl-1" class="flex justify-between items-center py-1.5 px-2 rounded transition-all duration-150"><span><span id="hint-side-1">[1]</span> Best</span><span id="badge-side-1" class="text-[9px] bg-[#111111] border border-[#222222] px-1.5 py-0.5 rounded text-[#444444] font-bold">A</span></div>
+                    <div id="node-lbl-2" class="flex justify-between items-center py-1.5 px-2 rounded transition-all duration-150"><span><span id="hint-side-2">[2]</span> Good</span><span id="badge-side-2" class="text-[9px] bg-[#111111] border border-[#222222] px-1.5 py-0.5 rounded text-[#444444] font-bold">B</span></div>
+                    <div id="node-lbl-3" class="flex justify-between items-center py-1.5 px-2 rounded transition-all duration-150"><span><span id="hint-side-3">[3]</span> Medium</span><span id="badge-side-3" class="text-[9px] bg-[#111111] border border-[#222222] px-1.5 py-0.5 rounded text-[#444444] font-bold">X</span></div>
+                    <div id="node-lbl-4" class="flex justify-between items-center py-1.5 px-2 rounded transition-all duration-150"><span><span id="hint-side-4">[4]</span> Bad</span><span id="badge-side-4" class="text-[9px] bg-[#111111] border border-[#222222] px-1.5 py-0.5 rounded text-[#444444] font-bold">Y</span></div>
+                    <div id="node-lbl-5" class="flex justify-between items-center py-1.5 px-2 rounded transition-all duration-150"><span><span id="hint-side-5">[5]</span> Trash</span><span id="badge-side-5" class="text-[9px] bg-[#111111] border border-[#222222] px-1.5 py-0.5 rounded text-[#444444] font-bold">RT</span></div>
+                </div>
+            </div>
+
+            <div class="flex flex-col space-y-2">
+                <span class="text-[10px] font-bold tracking-widest text-[#555555] uppercase mono-font">Core Telemetry Deck</span>
+                <div class="bg-[#000000] border border-[#222222] rounded-lg p-4 flex flex-col space-y-3 text-xs">
+                    <div>
+                        <span class="text-[9px] text-[#555555] block font-bold tracking-wider uppercase mono-font">Active Source</span>
+                        <div id="meta-file" class="font-bold text-sm text-[#ffffff] truncate mt-0.5 mono-font">--</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 border-t border-[#111111] pt-3">
+                        <div>
+                            <span class="text-[9px] text-[#555555] block font-bold tracking-wider uppercase mono-font">Resolution</span>
+                            <div id="meta-res" class="text-[#ffffff] font-medium mt-0.5 truncate mono-font">--</div>
+                        </div>
+                        <div>
+                            <span class="text-[9px] text-[#555555] block font-bold tracking-wider uppercase mono-font">Capture Date</span>
+                            <div id="meta-date" class="text-[#ffffff] font-medium mt-0.5 truncate mono-font">--</div>
+                        </div>
+                    </div>
+                    <div class="border-t border-[#111111] pt-3">
+                        <span class="text-[9px] text-[#555555] block font-bold tracking-wider uppercase mono-font">Hardware Profile</span>
+                        <div id="meta-camera" class="text-[#ffffff] font-medium mt-0.5 truncate mono-font">--</div>
+                    </div>
+                    <div class="bg-[#111111] border border-[#333333] rounded px-3 py-2 text-center font-mono font-bold text-[#ffffff] text-xs tracking-widest">
+                        <span id="meta-exif">NO_DATA_STREAM</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-col space-y-3 border-t border-[#222222] pt-4 mt-4 shrink-0 bg-[#09090b]">
+            <div class="flex space-x-3">
+                <button id="btn-undo" class="flex-1 bg-[#000000] hover:bg-[#111111] border border-[#222222] active:scale-[0.97] text-xs font-bold h-10 rounded transition duration-100 cursor-pointer text-[#ffffff] uppercase tracking-wider">
+                    Undo <span id="hint-btn-undo">[←]</span>
+                </button>
+                <button id="btn-skip" class="flex-1 bg-[#ffffff] hover:bg-[#e0e0e0] active:scale-[0.97] text-[#000000] text-xs font-bold h-10 rounded transition duration-100 cursor-pointer uppercase tracking-wider">
+                    Skip <span id="hint-btn-skip">[→]</span>
+                </button>
+            </div>
+            <div class="flex items-center justify-center space-x-2 font-mono text-[9px] font-bold tracking-widest">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#555555]" id="controller-dot"></span>
+                <span id="controller-status" class="text-[#555555]">KEYBOARD STANDBY</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="flex-1 h-full flex flex-col justify-between p-5 relative bg-[#050505]">
+        <div class="w-full flex justify-between items-center bg-[#09090b] border border-[#222222] h-14 rounded-lg px-4 z-20 shrink-0">
+            <div id="label-counter" class="font-mono text-xs text-[#71717a] font-bold tracking-widest">
+                INDEX: EMPTY
+            </div>
+            <div class="flex space-x-2 font-mono text-[10px]">
+                <div id="node-btn-1" class="px-3 py-1.5 rounded bg-[#000000] border border-[#222222] font-bold text-[#555555] transition-all">Best <span id="hint-top-1">[1]</span></div>
+                <div id="node-btn-2" class="px-3 py-1.5 rounded bg-[#000000] border border-[#222222] font-bold text-[#555555] transition-all">Good <span id="hint-top-2">[2]</span></div>
+                <div id="node-btn-3" class="px-3 py-1.5 rounded bg-[#000000] border border-[#222222] font-bold text-[#555555] transition-all">Medium <span id="hint-top-3">[3]</span></div>
+                <div id="node-btn-4" class="px-3 py-1.5 rounded bg-[#000000] border border-[#222222] font-bold text-[#555555] transition-all">Bad <span id="hint-top-4">[4]</span></div>
+                <div id="node-btn-5" class="px-3 py-1.5 rounded bg-[#000000] border border-[#222222] font-bold text-[#555555] transition-all">Trash <span id="hint-top-5">[5]</span></div>
+            </div>
+        </div>
+
+        <div id="viewport-container" class="w-full flex-1 my-4 bg-[#000000] border border-[#222222] rounded-lg flex items-center justify-center overflow-hidden relative p-1 cursor-zoom-in group">
+            <div class="absolute top-4 left-4 w-4 h-4 border-t-2 border-l-2 border-[#ffffff]/30 pointer-events-none group-hover:border-[#ffffff]/60 transition-colors"></div>
+            <div class="absolute top-4 right-4 w-4 h-4 border-t-2 border-r-2 border-[#ffffff]/30 pointer-events-none group-hover:border-[#ffffff]/60 transition-colors"></div>
+            <div class="absolute bottom-4 left-4 w-4 h-4 border-b-2 border-l-2 border-[#ffffff]/30 pointer-events-none group-hover:border-[#ffffff]/60 transition-colors"></div>
+            <div class="absolute bottom-4 right-4 w-4 h-4 border-b-2 border-r-2 border-[#ffffff]/30 pointer-events-none group-hover:border-[#ffffff]/60 transition-colors"></div>
+            
+            <div class="absolute w-6 h-6 border border-[#ffffff]/10 rounded-full pointer-events-none flex items-center justify-center text-[8px] text-[#ffffff]/20 font-light font-mono z-0">+</div>
+            <div class="absolute top-4 left-1/2 -translate-x-1/2 font-mono text-[9px] text-[#ffffff]/20 pointer-events-none tracking-widest uppercase">Matrix Preview Feed</div>
+            <div class="absolute bottom-4 right-6 font-mono text-[9px] text-[#ffffff]/20 pointer-events-none tracking-wider">RAW_14BIT_UNCOMPRESSED</div>
+
+            <img id="image-viewer" class="max-w-[98%] max-h-[98%] object-contain rounded opacity-0 transition-transform duration-75 ease-out z-10 origin-center" src="" alt="" draggable="false">
+            
+            <div id="empty-state-text" class="absolute inset-0 flex flex-col items-center justify-center font-mono text-xs text-[#444444] space-y-1">
+                <span>[ SYSTEM_IDLE_AWAITING_STREAM ]</span>
+                <span class="text-[9px] text-[#222222]">Mount a photography asset directory framework to decode payload matrix</span>
+            </div>
+        </div>
+
+        <div class="w-full text-center text-[9px] font-mono text-[#444444] tracking-widest uppercase shrink-0">
+            shortcuts: keys [1-5] sort &middot; [arrow_left] undo &middot; [arrow_right] skip &middot; [scroll wheel] zoom &middot; [click + drag] pan
+        </div>
+    </div>
+
+    <div class="w-[280px] h-full bg-[#09090b] border-l border-[#222222] flex flex-col p-5 z-10 justify-between shrink-0">
+        <div class="flex items-center justify-between border-b border-[#222222] pb-4 shrink-0 mb-4">
+            <span class="text-xs font-bold tracking-widest text-[#ffffff] mono-font uppercase">Queue Pipeline</span>
+            <span id="queue-count" class="text-[10px] mono-font text-[#555555]">0 files</span>
+        </div>
+
+        <div id="filmstrip-container" class="flex-1 flex flex-col space-y-2 overflow-y-auto no-scrollbar pr-0.5">
+            <div class="h-full flex items-center justify-center text-center font-mono text-[10px] text-[#333333]">
+                [ stream empty ]
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
